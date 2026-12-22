@@ -1,6 +1,5 @@
-# -*- coding: utf-8 -*-
 import abc
-from typing import Any, Optional
+from typing import Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -10,7 +9,7 @@ from ts_benchmark.data.data_pool import DataPool
 from ts_benchmark.evaluation.strategy.strategy import Strategy
 from ts_benchmark.models import ModelFactory
 from ts_benchmark.utils.data_processing import split_time
-from ts_benchmark.utils.random_utils import fix_random_seed, fix_all_random_seed
+from ts_benchmark.utils.random_utils import fix_all_random_seed, fix_random_seed
 
 
 class ForecastingStrategy(Strategy, metaclass=abc.ABCMeta):
@@ -18,7 +17,7 @@ class ForecastingStrategy(Strategy, metaclass=abc.ABCMeta):
     The base class for forecasting strategies
     """
 
-    REQUIRED_CONFIGS = ["seed", "deterministic"]
+    REQUIRED_CONFIGS: ClassVar[list[str]] = ["seed", "deterministic"]
 
     def execute(self, series_name: str, model_factory: ModelFactory) -> Any:
         """
@@ -35,11 +34,7 @@ class ForecastingStrategy(Strategy, metaclass=abc.ABCMeta):
         """
         deterministic_mode = self._get_scalar_config_value("deterministic", series_name)
         seed_config = self._get_scalar_config_value("seed", series_name)
-        seeds = (
-            list(seed_config)
-            if isinstance(seed_config, (list, tuple))
-            else [seed_config]
-        )
+        seeds = list(seed_config) if isinstance(seed_config, (list, tuple)) else [seed_config]
 
         data_pool = DataPool().get_pool()
         data = data_pool.get_series(series_name)
@@ -52,9 +47,7 @@ class ForecastingStrategy(Strategy, metaclass=abc.ABCMeta):
             elif deterministic_mode == "efficient":
                 fix_random_seed(int(seed))
 
-            seed_results.append(
-                self._execute(data, meta_info, model_factory, series_name)
-            )
+            seed_results.append(self._execute(data, meta_info, model_factory, series_name))
 
         if len(seed_results) == 1:
             return seed_results[0]
@@ -74,34 +67,23 @@ class ForecastingStrategy(Strategy, metaclass=abc.ABCMeta):
         )
         valid_seed = np.isfinite(metrics).all(axis=1)
         if not valid_seed.all():
-            failed = [seed for seed, ok in zip(seeds, valid_seed) if not ok]
-            raise RuntimeError(
-                f"Seeds failed before producing complete metrics: {failed}"
-            )
+            failed = [seed for seed, ok in zip(seeds, valid_seed, strict=False) if not ok]
+            raise RuntimeError(f"Seeds failed before producing complete metrics: {failed}")
         avg_metrics = metrics.mean(axis=0).tolist()
         fit_time = float(np.nanmean([float(r[metric_count + 1]) for r in seed_results]))
-        inference_time = float(
-            np.nanmean([float(r[metric_count + 2]) for r in seed_results])
-        )
+        inference_time = float(np.nanmean([float(r[metric_count + 2]) for r in seed_results]))
         file_name = seed_results[0][metric_count]
         logs = "\n".join(
             f"[seed={seed}] {r[metric_count + 5]}"
-            for seed, r in zip(seeds, seed_results)
+            for seed, r in zip(seeds, seed_results, strict=False)
         )
-        return avg_metrics + [
-            file_name,
-            fit_time,
-            inference_time,
-            np.nan,
-            np.nan,
-            logs,
-        ]
+        return [*avg_metrics, file_name, fit_time, inference_time, np.nan, np.nan, logs]
 
     @abc.abstractmethod
     def _execute(
         self,
         series: pd.DataFrame,
-        meta_info: Optional[pd.Series],
+        meta_info: pd.Series | None,
         model_factory: ModelFactory,
         series_name: str,
     ) -> Any:
@@ -117,9 +99,7 @@ class ForecastingStrategy(Strategy, metaclass=abc.ABCMeta):
         :return: The evaluation results.
         """
 
-    def _get_eval_scaler(
-        self, train_valid_data: pd.DataFrame, train_ratio_in_tv: float
-    ) -> Any:
+    def _get_eval_scaler(self, train_valid_data: pd.DataFrame, train_ratio_in_tv: float) -> Any:
         """
         Gets the scaler used in normalized metrics
 

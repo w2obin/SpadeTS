@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
-
 __all__ = [
-    "ModelFactory",
     "ModelBase",
+    "ModelFactory",
     "get_models",
 ]
 

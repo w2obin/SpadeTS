@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
 import functools
 import json
 import logging
 import traceback
-from typing import Callable, Tuple, List, Generator
+from collections.abc import Callable, Generator
 
 import pandas as pd
 import tqdm
@@ -18,7 +17,7 @@ from ts_benchmark.utils.parallel import ParallelBackend, TaskResult
 logger = logging.getLogger(__name__)
 
 
-def _safe_execute(fn: Callable, args: Tuple, get_default_result: Callable):
+def _safe_execute(fn: Callable, args: tuple, get_default_result: Callable):
     """
     make sure execution does not crash even if there are exceptions
     """
@@ -41,9 +40,9 @@ class EvalResult:
     def __init__(
         self,
         strategy: Strategy,
-        result_list: List[TaskResult],
+        result_list: list[TaskResult],
         model_factory: ModelFactory,
-        series_list: List[str],
+        series_list: list[str],
     ):
         """
         Initializer.
@@ -65,9 +64,7 @@ class EvalResult:
         :return: A generator of evaluation result DataFrames.
         """
         collector = self.strategy.get_collector()
-        min_interval = (
-            0 if len(self.result_list) < 100 else 0.1
-        )  # improves visual effect
+        min_interval = 0 if len(self.result_list) < 100 else 0.1  # improves visual effect
         for i, result in enumerate(
             tqdm.tqdm(
                 self.result_list,
@@ -86,16 +83,12 @@ class EvalResult:
                 )
             )
             if collector.get_size() > 100000:
-                result_df = build_result_df(
-                    collector.collect(), self.model_factory, self.strategy
-                )
+                result_df = build_result_df(collector.collect(), self.model_factory, self.strategy)
                 yield result_df
                 collector.reset()
 
         if collector.get_size() > 0:
-            result_df = build_result_df(
-                collector.collect(), self.model_factory, self.strategy
-            )
+            result_df = build_result_df(collector.collect(), self.model_factory, self.strategy)
             yield result_df
 
 
@@ -130,15 +123,11 @@ def eval_model(
 
     # Check if the evaluation indicators are legal
     invalid_metrics = [
-        m.get("name")
-        for m in metric
-        if m.get("name") not in strategy_class.accepted_metrics()
+        m.get("name") for m in metric if m.get("name") not in strategy_class.accepted_metrics()
     ]
     if invalid_metrics:
         raise RuntimeError(
-            "The evaluation index to be evaluated does not exist: {}".format(
-                invalid_metrics
-            )
+            f"The evaluation index to be evaluated does not exist: {invalid_metrics}"
         )
 
     # Create an evaluator instance
@@ -149,18 +138,14 @@ def eval_model(
 
     eval_backend = ParallelBackend()
     result_list = []
-    for series_name in tqdm.tqdm(
-        series_list, desc=f"scheduling {model_factory.model_name}"
-    ):
-        result_list.append(
-            eval_backend.schedule(strategy.execute, (series_name, model_factory))
-        )
+    for series_name in tqdm.tqdm(series_list, desc=f"scheduling {model_factory.model_name}"):
+        result_list.append(eval_backend.schedule(strategy.execute, (series_name, model_factory)))
 
     return EvalResult(strategy, result_list, model_factory, series_list)
 
 
 def build_result_df(
-    result_list: List, model_factory: ModelFactory, strategy: Strategy
+    result_list: list, model_factory: ModelFactory, strategy: Strategy
 ) -> pd.DataFrame:
     result_df = pd.DataFrame(result_list, columns=strategy.field_names)
     if FieldNames.MODEL_PARAMS not in result_df.columns:
@@ -175,9 +160,5 @@ def build_result_df(
 
     missing_fields = set(FieldNames.all_fields()) - set(result_df.columns)
     if missing_fields:
-        raise ValueError(
-            "These required fields are missing in the result df: {}".format(
-                missing_fields
-            )
-        )
+        raise ValueError(f"These required fields are missing in the result df: {missing_fields}")
     return result_df

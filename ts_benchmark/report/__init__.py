@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from ts_benchmark.report import report_csv
 
 

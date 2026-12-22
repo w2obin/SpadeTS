@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import abc
 import base64
 import inspect
@@ -6,7 +5,7 @@ import json
 import logging
 import pickle
 from functools import cached_property, lru_cache
-from typing import Any, NoReturn, List, Dict, Optional
+from typing import Any, ClassVar, NoReturn
 
 import numpy as np
 import pandas as pd
@@ -35,7 +34,7 @@ class ResultCollector:
         """
         self.results.append(result)
 
-    def collect(self) -> List:
+    def collect(self) -> list:
         """
         Returns the current result collection
         """
@@ -70,12 +69,12 @@ class Strategy(metaclass=abc.ABCMeta):
     # The required fields by the current class in the `strategy_config`, subclasses should overwrite
     # this attribute when there are new required fields, and the required fields in the super
     # classes need not be included
-    REQUIRED_CONFIGS = ["strategy_name"]
+    REQUIRED_CONFIGS: ClassVar[list[str]] = ["strategy_name"]
     # Most strategy configs allow inputting a mapping from data names to config values, this is
     # a required key in such mapping to set default config value for unspecified data names
     DEFAULT_CONFIG_KEY = "__default__"
 
-    def __init__(self, strategy_config: Dict, evaluator: Evaluator):
+    def __init__(self, strategy_config: dict, evaluator: Evaluator):
         """
         Initialize
 
@@ -110,11 +109,7 @@ class Strategy(metaclass=abc.ABCMeta):
         """
         if required_configs_only:
             return json.dumps(
-                {
-                    k: v
-                    for k, v in self.strategy_config.items()
-                    if k in self.get_required_configs()
-                }
+                {k: v for k, v in self.strategy_config.items() if k in self.get_required_configs()}
             )
         else:
             return json.dumps(self.strategy_config, sort_keys=True)
@@ -142,7 +137,7 @@ class Strategy(metaclass=abc.ABCMeta):
 
     @classmethod
     @lru_cache(maxsize=1)
-    def get_required_configs(cls) -> List[str]:
+    def get_required_configs(cls) -> list[str]:
         """
         Gets the required configs from the current class and all super classes
         """
@@ -154,26 +149,26 @@ class Strategy(metaclass=abc.ABCMeta):
 
     @staticmethod
     @abc.abstractmethod
-    def accepted_metrics() -> List[str]:
+    def accepted_metrics() -> list[str]:
         """
         Gets the accepted metrics by this strategy
         """
 
     @property
     @abc.abstractmethod
-    def field_names(self) -> List[str]:
+    def field_names(self) -> list[str]:
         """
         Gets the field names of the result records
         """
 
     @cached_property
-    def _field_name_to_idx(self) -> Dict:
+    def _field_name_to_idx(self) -> dict:
         """
         A helper method that returns a mapping from result field names to index
         """
         return {k: i for i, k in enumerate(self.field_names)}
 
-    def get_default_result(self, **kwargs) -> List:
+    def get_default_result(self, **kwargs) -> list:
         """
         Gets the default result when the strategy fails to execute
 
@@ -201,9 +196,7 @@ class Strategy(metaclass=abc.ABCMeta):
         encoded = base64.b64encode(encoded).decode("utf-8")
         return encoded
 
-    def _get_scalar_config_value(
-        self, config_name: str, series_name: Optional[str]
-    ) -> Any:
+    def _get_scalar_config_value(self, config_name: str, series_name: str | None) -> Any:
         """
         A helper method that retrieves a scalar config value for target series
 
@@ -219,10 +212,7 @@ class Strategy(metaclass=abc.ABCMeta):
             raise ValueError(f"Missing config {config_name}.")
         config_value = self.strategy_config[config_name]
         if isinstance(config_value, dict):
-            if (
-                series_name not in config_value
-                and self.DEFAULT_CONFIG_KEY not in config_value
-            ):
+            if series_name not in config_value and self.DEFAULT_CONFIG_KEY not in config_value:
                 raise ValueError(
                     f"Config {config_name} for series {series_name} is missing, "
                     f"please add {config_name} or a {self.DEFAULT_CONFIG_KEY} key to "
@@ -233,9 +223,7 @@ class Strategy(metaclass=abc.ABCMeta):
         else:
             return config_value
 
-    def _get_meta_info(
-        self, meta_info: Optional[pd.Series], field: str, default: Any
-    ) -> Any:
+    def _get_meta_info(self, meta_info: pd.Series | None, field: str, default: Any) -> Any:
         """
         A helper method to get fields from the meta information
 

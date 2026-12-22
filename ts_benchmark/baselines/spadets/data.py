@@ -1,4 +1,7 @@
-# -*- coding: utf-8 -*-
+"""Dataset and time-feature utilities for SpadeTS."""
+
+from __future__ import annotations
+
 import numpy as np
 import pandas as pd
 import torch
@@ -8,10 +11,14 @@ from ts_benchmark.baselines.spadets.timefeatures import time_features
 from ts_benchmark.utils.data_processing import split_time
 
 
-def train_val_split(train_data: pd.DataFrame, ratio: float, seq_len: int):
+def train_val_split(
+    train_data: pd.DataFrame, ratio: float, seq_len: int
+) -> tuple[pd.DataFrame, pd.DataFrame | None]:
     """Split a chronological series into train and validation segments."""
     if ratio == 1:
         return train_data, None
+    if not 0 < ratio < 1:
+        raise ValueError("train_ratio_in_tv must be in (0, 1].")
 
     border = int(train_data.shape[0] * ratio)
     train_data_value, _ = split_time(train_data, border)
@@ -22,15 +29,19 @@ def train_val_split(train_data: pd.DataFrame, ratio: float, seq_len: int):
 
 
 def get_time_mark(time_stamp: np.ndarray, freq: str) -> np.ndarray:
-    """Convert a batch of timestamps to the time-feature layout used by SpadeTS."""
+    """Convert timestamps to the feature layout consumed by the model."""
     origin_size = time_stamp.shape
-    data_stamp = time_features(pd.to_datetime(time_stamp.flatten()), freq=freq)
-    data_stamp = data_stamp.transpose(1, 0)
-    data_stamp = data_stamp.reshape(origin_size + (-1,))
-    return data_stamp.astype(np.float32)
+    values = time_features(pd.to_datetime(time_stamp.flatten()), freq=freq)
+    return values.transpose(1, 0).reshape((*origin_size, -1)).astype(np.float32)
 
 
-def forecasting_data_provider(data, config, batch_size, shuffle, drop_last):
+def forecasting_data_provider(
+    data: pd.DataFrame,
+    config,
+    batch_size: int,
+    shuffle: bool,
+    drop_last: bool,
+) -> tuple[DatasetForTransformer, DataLoader]:
     dataset = DatasetForTransformer(
         dataset=data,
         history_len=config.seq_len,
@@ -38,18 +49,18 @@ def forecasting_data_provider(data, config, batch_size, shuffle, drop_last):
         label_len=config.label_len,
         freq=config.freq,
     )
-    data_loader = DataLoader(
+    loader = DataLoader(
         dataset,
         batch_size=batch_size,
         shuffle=shuffle,
         num_workers=config.num_workers,
         drop_last=drop_last,
     )
-    return dataset, data_loader
+    return dataset, loader
 
 
 class DatasetForTransformer:
-    """Tensor windows for the fixed-horizon SpadeTS objective."""
+    """Fixed-window tensors for the SpadeTS training objective."""
 
     def __init__(
         self,
@@ -59,34 +70,39 @@ class DatasetForTransformer:
         label_len: int = 5,
         freq: str = "h",
     ):
+        if history_len <= 0 or prediction_len <= 0:
+            raise ValueError("history_len and prediction_len must be positive.")
         self.dataset = dataset
         self.history_length = history_len
         self.prediction_length = prediction_len
         self.label_length = label_len
         self.freq = freq
-        self.__read_data__()
+        self._read_data()
 
     def __len__(self) -> int:
         return len(self.dataset) - self.history_length - self.prediction_length + 1
 
-    def __read_data__(self):
-        df_stamp = self.dataset.reset_index()[["date"]].values.transpose(1, 0)
-        self.data_stamp = get_time_mark(df_stamp, self.freq)[0]
+    def _read_data(self) -> None:
+        if "date" not in self.dataset.index.names:
+            raise ValueError("The series index must be named 'date'.")
+        timestamps = self.dataset.reset_index()[["date"]].to_numpy().T
+        self.data_stamp = get_time_mark(timestamps, self.freq)[0]
 
-    def __getitem__(self, index):
-        s_begin = index
-        s_end = s_begin + self.history_length
-        r_begin = s_end - self.label_length
-        r_end = r_begin + self.label_length + self.prediction_length
-
-        seq_x = self.dataset[s_begin:s_end]
-        seq_y = self.dataset[r_begin:r_end]
-        seq_x_mark = self.data_stamp[s_begin:s_end]
-        seq_y_mark = self.data_stamp[r_begin:r_end]
+    def __getitem__(self, index: int):
+        history_begin = index
+        history_end = history_begin + self.history_length
+        target_begin = history_end - self.label_length
+        target_end = target_begin + self.label_length + self.prediction_length
 
         return (
-            torch.tensor(seq_x.values, dtype=torch.float32),
-            torch.tensor(seq_y.values, dtype=torch.float32),
-            torch.tensor(seq_x_mark, dtype=torch.float32),
-            torch.tensor(seq_y_mark, dtype=torch.float32),
+            torch.tensor(
+                self.dataset.iloc[history_begin:history_end].to_numpy(),
+                dtype=torch.float32,
+            ),
+            torch.tensor(
+                self.dataset.iloc[target_begin:target_end].to_numpy(),
+                dtype=torch.float32,
+            ),
+            torch.tensor(self.data_stamp[history_begin:history_end], dtype=torch.float32),
+            torch.tensor(self.data_stamp[target_begin:target_end], dtype=torch.float32),
         )

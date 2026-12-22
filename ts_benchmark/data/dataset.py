@@ -1,4 +1,4 @@
-from typing import Optional, Dict, NoReturn
+from typing import NoReturn
 
 import pandas as pd
 
@@ -15,7 +15,7 @@ class Dataset:
         self._data_dict = {}
 
     @property
-    def metadata(self) -> Optional[pd.DataFrame]:
+    def metadata(self) -> pd.DataFrame | None:
         """
         Returns the full metadata in DataFrame format
 
@@ -27,8 +27,8 @@ class Dataset:
 
     def set_data(
         self,
-        data_dict: Optional[Dict[str, pd.DataFrame]] = None,
-        metadata: Optional[pd.DataFrame] = None,
+        data_dict: dict[str, pd.DataFrame] | None = None,
+        metadata: pd.DataFrame | None = None,
     ) -> NoReturn:
         """
         Sets the series data and the meta information
@@ -49,7 +49,7 @@ class Dataset:
         self._data_dict = new_data_dict
 
     def _validate_data(
-        self, data_dict: Dict[str, pd.DataFrame], metadata: Optional[pd.DataFrame]
+        self, data_dict: dict[str, pd.DataFrame], metadata: pd.DataFrame | None
     ) -> NoReturn:
         """
         Validates if the given data_dict and metadata are compatible
@@ -64,7 +64,7 @@ class Dataset:
         :return:
         """
 
-    def update_data(self, inc_data_dict: Dict[str, pd.DataFrame]) -> NoReturn:
+    def update_data(self, inc_data_dict: dict[str, pd.DataFrame]) -> NoReturn:
         """
         Updates the data dictionary
 
@@ -73,7 +73,7 @@ class Dataset:
         self._validate_update_data(inc_data_dict)
         self._data_dict.update(inc_data_dict)
 
-    def _validate_update_data(self, inc_data_dict: Dict[str, pd.DataFrame]) -> NoReturn:
+    def _validate_update_data(self, inc_data_dict: dict[str, pd.DataFrame]) -> NoReturn:
         """
         Validates if the incremental data is compatible with the current data
 
@@ -89,7 +89,7 @@ class Dataset:
         self._metadata = None
         self._data_dict = {}
 
-    def get_series(self, name: str) -> Optional[pd.DataFrame]:
+    def get_series(self, name: str) -> pd.DataFrame | None:
         """
         Gets a single time series by name
 
@@ -99,7 +99,7 @@ class Dataset:
         """
         return self._data_dict.get(name, None)
 
-    def get_series_meta_info(self, name: str) -> Optional[pd.Series]:
+    def get_series_meta_info(self, name: str) -> pd.Series | None:
         """
         Gets the meta information of time series by name
 
@@ -133,13 +133,9 @@ class Dataset:
         :return: True if the series and its meta-info are both contained in the dataset,
             False otherwise.
         """
-        return (
-            self.has_series(name)
-            and self._metadata is not None
-            and name in self._metadata.index
-        )
+        return self.has_series(name) and self._metadata is not None and name in self._metadata.index
 
-    def get_state(self) -> Dict:
+    def get_state(self) -> dict:
         """
         Get a serializable state
 
@@ -151,7 +147,7 @@ class Dataset:
             "data_dict": self._data_dict,
         }
 
-    def set_state(self, state: Dict) -> NoReturn:
+    def set_state(self, state: dict) -> NoReturn:
         """
         Restores from a serializable state
 

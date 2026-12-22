@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from typing import NoReturn
 
 from ts_benchmark.data.data_pool_impl_base import DataPoolImpl

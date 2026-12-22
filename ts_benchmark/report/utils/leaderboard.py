@@ -1,6 +1,4 @@
-# -*- coding: utf-8 -*-
 import logging
-from typing import List, Union
 
 import numpy as np
 import pandas as pd
@@ -49,10 +47,7 @@ def _calculate_single_metric_result(
     :return: The leaderboard values for a single metric.
     """
     metric_df = full_metric_df.copy()
-    metric_df["model_and_params"] = (
-        metric_df["model_name"] + ";" + metric_df["model_params"]
-    )
-    # TODO: inf and -inf should be changed to null
+    metric_df["model_and_params"] = metric_df["model_name"] + ";" + metric_df["model_params"]
     metric_df = metric_df[[metric_name, "model_and_params", "file_name"]].pivot_table(
         values=metric_name,
         index="file_name",
@@ -67,9 +62,7 @@ def _calculate_single_metric_result(
     return metric_values
 
 
-def _get_report_metrics(
-    record_metrics: np.ndarray, report_metrics: np.ndarray
-) -> np.ndarray:
+def _get_report_metrics(record_metrics: np.ndarray, report_metrics: np.ndarray) -> np.ndarray:
     """
     Get the metrics to be included in the leaderboard.
 
@@ -106,16 +99,15 @@ def _get_report_metrics(
             "Report metrics %s not found in record files, ignoring.",
             list(report_metrics[not_matching]),
         )
-    actual_report_metrics = record_metrics[matching_matrix.any(axis=0)]
-    actual_report_metrics = [
-        metric for metric in report_metrics if metric in actual_report_metrics
-    ]
-    return np.array(actual_report_metrics)
+    selected = []
+    for matches in matching_matrix:
+        selected.extend(record_metrics[matches].tolist())
+    return np.array(list(dict.fromkeys(selected)))
 
 
 def get_leaderboard(
     log_data: pd.DataFrame,
-    report_metrics: Union[str, List[str]],
+    report_metrics: str | list[str],
     aggregate_type: str,
     fill_type: str,
     nan_threshold: float,
@@ -142,9 +134,9 @@ def get_leaderboard(
     if isinstance(report_metrics, str):
         report_metrics = [report_metrics]
 
-    actual_report_metrics = _get_report_metrics(
-        log_data.columns.values, np.array(report_metrics)
-    )
+    actual_report_metrics = _get_report_metrics(log_data.columns.values, np.array(report_metrics))
+    if len(actual_report_metrics) == 0:
+        raise ValueError("None of the requested report metrics are present in the logs.")
 
     final_result = []
     for metric_name in actual_report_metrics:

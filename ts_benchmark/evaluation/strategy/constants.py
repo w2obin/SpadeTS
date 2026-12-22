@@ -1,12 +1,4 @@
-# -*- coding: utf-8 -*-
-
-from __future__ import absolute_import
-
-from typing import List
-
-
 class FieldNames:
-
     MODEL_NAME = "model_name"
     FILE_NAME = "file_name"
     MODEL_PARAMS = "model_params"
@@ -18,7 +10,7 @@ class FieldNames:
     LOG_INFO = "log_info"
 
     @classmethod
-    def all_fields(cls) -> List[str]:
+    def all_fields(cls) -> list[str]:
         return [
             cls.MODEL_NAME,
             cls.FILE_NAME,

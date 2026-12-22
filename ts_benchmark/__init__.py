@@ -1,1 +1,1 @@
-# -*- coding: utf-8 -*-
+"""SpadeTS: stable pattern-guided delay estimation for time-series forecasting."""

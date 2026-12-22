@@ -1,98 +1,47 @@
-# -*- coding: utf-8 -*-
+"""Tar/gzip helpers used by the result recorder."""
 
-from __future__ import absolute_import
+from __future__ import annotations
 
-import gzip
 import tarfile
 from io import BytesIO
-from typing import Dict, Optional
 
 
-def compress_gz(data: Dict[str, str]) -> bytes:
-    """
-    Compress in gz format
-    """
-    outbuf = BytesIO()
+def compress(data: dict[str, str], method: str = "gz") -> bytes:
+    """Compress a mapping of filenames to text into a tar.gz payload."""
+    if method != "gz":
+        raise ValueError(f"Unsupported compression method: {method}")
 
-    with tarfile.open(fileobj=outbuf, mode="w:gz") as tar:
-        for k, v in data.items():
-            info = tarfile.TarInfo(name=k)
-            v_bytes = v.encode("utf8")
-            info.size = len(v_bytes)
-            tar.addfile(info, fileobj=BytesIO(v_bytes))
-
-    return outbuf.getvalue()
-
-
-def compress_gzip(data: Dict[str, str]) -> bytes:
-    """
-    Compress data using Gzip compression.
-    """
-    outbuf = BytesIO()
-
-    with gzip.GzipFile(fileobj=outbuf, mode="wb") as gz:
-        for k, v in data.items():
-            v_bytes = v.encode("utf8")
-            gz.write(v_bytes)
-
-    return outbuf.getvalue()
+    buffer = BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+        for name, content in data.items():
+            encoded = content.encode("utf8")
+            info = tarfile.TarInfo(name=name)
+            info.size = len(encoded)
+            archive.addfile(info, fileobj=BytesIO(encoded))
+    return buffer.getvalue()
 
 
-def decompress_gzip(compressed_data: bytes) -> Dict[str, str]:
-    """
-    Decompress Gzip-compressed data and return the original dictionary.
-    """
-    decompressed_data = {}
-    compressed_buf = BytesIO(compressed_data)
+def decompress(data: bytes, method: str = "gz") -> dict[str, str]:
+    """Decompress a tar.gz payload into a mapping of filenames to text."""
+    if method != "gz":
+        raise ValueError(f"Unsupported compression method: {method}")
 
-    with gzip.GzipFile(fileobj=compressed_buf, mode="rb") as gz:
-        while True:
-            chunk = gz.read(
-                1024
-            )  # Read a chunk of decompressed data (adjust chunk size if needed)
-            if not chunk:
-                break  # No more data to read
-            chunk_str = chunk.decode("utf8")
-            key_values = chunk_str.split("\n")
-
-            for key_value in key_values:
-                if key_value:
-                    key, value = key_value.split(":")
-                    decompressed_data[key] = value
-
-    return decompressed_data
-
-
-def decompress_gz(data: bytes) -> Dict[str, str]:
-    ret = {}
-    with tarfile.open(fileobj=BytesIO(data), mode="r:gz") as tar:
-        for member in tar.getmembers():
+    result: dict[str, str] = {}
+    with tarfile.open(fileobj=BytesIO(data), mode="r:gz") as archive:
+        for member in archive.getmembers():
             if member.isfile():
-                ret[member.name] = tar.extractfile(member).read().decode("utf8")
-
-    return ret
-
-
-def compress(data: Dict[str, str], method: str = "gz") -> bytes:
-    if method != "gz":
-        compress_gzip(data)
-        # raise NotImplementedError("Only 'gz' method is supported by now")
-    return compress_gz(data)
-
-
-def decompress(data: bytes, method: str = "gz") -> Dict[str, str]:
-    if method != "gz":
-        decompress_gzip(data)
-        # raise NotImplementedError("Only 'gz' method is supported by now")
-    return decompress_gz(data)
+                fileobj = archive.extractfile(member)
+                if fileobj is not None:
+                    result[member.name] = fileobj.read().decode("utf8")
+    return result
 
 
 def get_compress_file_ext(method: str) -> str:
     if method != "gz":
-        return "gzip"
-        # raise NotImplementedError("Only 'gz' method is supported by now")
+        raise ValueError(f"Unsupported compression method: {method}")
     return "tar.gz"
 
 
-def get_compress_method_from_ext(ext: str) -> Optional[str]:
-    return {"tar.gz": "gz"}.get(ext)
+def get_compress_method_from_ext(ext: str) -> str | None:
+    """Recognize both ``.tar.gz`` and ``.gz`` suffixes."""
+    return "gz" if ext in {".tar.gz", ".gz"} else None

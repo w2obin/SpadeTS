@@ -1,7 +1,7 @@
-# -*- coding: utf-8 -*-
 import importlib
 import logging
-from typing import Any, Union, Dict, Callable, List
+from collections.abc import Callable
+from typing import Any
 
 from ts_benchmark.baselines import ADAPTER
 
@@ -20,7 +20,7 @@ def _import_attribute(attr_path: str) -> Any:
     return getattr(package, name, None)
 
 
-def import_model_info(model_path: str) -> Union[Dict, Callable]:
+def import_model_info(model_path: str) -> dict | Callable:
     """
     Import model information.
 
@@ -57,15 +57,13 @@ def import_model_info(model_path: str) -> Union[Dict, Callable]:
     """
     model_info = _import_attribute(model_path)
 
-    if not isinstance(model_info, (Dict, Callable)):
-        raise ValueError(
-            f"Unsupported model info with type {type(model_info).__name__}"
-        )
+    if not isinstance(model_info, (dict, Callable)):
+        raise ValueError(f"Unsupported model info with type {type(model_info).__name__}")
 
     return model_info
 
 
-def get_model_info(model_config: Dict) -> Union[Dict, Callable]:
+def get_model_info(model_config: dict) -> dict | Callable:
     """
     Obtain model information based on model configuration.
 
@@ -118,8 +116,8 @@ def get_model_info(model_config: Dict) -> Union[Dict, Callable]:
 
 
 def get_model_hyper_params(
-    recommend_model_hyper_params: Dict, required_hyper_params: Dict, model_config: Dict
-) -> Dict:
+    recommend_model_hyper_params: dict, required_hyper_params: dict, model_config: dict
+) -> dict:
     """
     Obtain the hyperparameters of the model.
 
@@ -148,7 +146,7 @@ def get_model_hyper_params(
     model_hyper_params.update(model_config.get("model_hyper_params", {}))
     missing_hp = set(required_hyper_params) - set(model_hyper_params)
     if missing_hp:
-        raise ValueError("These hyper parameters are missing : {}".format(missing_hp))
+        raise ValueError(f"These hyper parameters are missing : {missing_hp}")
     return model_hyper_params
 
 
@@ -183,7 +181,7 @@ class ModelFactory:
         return self.model_factory(**self.model_hyper_params)
 
 
-def get_models(all_model_config: Dict) -> List[ModelFactory]:
+def get_models(all_model_config: dict) -> list[ModelFactory]:
     """
     Obtain a list of ModelFactory objects based on model configuration.
 
@@ -209,7 +207,7 @@ def get_models(all_model_config: Dict) -> List[ModelFactory]:
         fallback_model_name = model_config["model_name"].split(".")[-1]
 
         # Analyze model information
-        if isinstance(model_info, Dict):
+        if isinstance(model_info, dict):
             model_factory = model_info.get("model_factory")
             if model_factory is None:
                 raise ValueError("model_factory is none")
@@ -230,7 +228,5 @@ def get_models(all_model_config: Dict) -> List[ModelFactory]:
             model_config,
         )
         # Add Model Factory to List
-        model_factory_list.append(
-            ModelFactory(model_name, model_factory, model_hyper_params)
-        )
+        model_factory_list.append(ModelFactory(model_name, model_factory, model_hyper_params))
     return model_factory_list

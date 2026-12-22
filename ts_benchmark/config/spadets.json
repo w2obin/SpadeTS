@@ -1,0 +1,1098 @@
+{
+    "data": {
+        "data_set_name": "large_forecast",
+        "feature_dict": {
+            "if_univariate": false,
+            "if_trend": null,
+            "has_timestamp": null,
+            "if_season": null
+        }
+    },
+    "evaluation": {
+        "metrics": [
+            "mse_norm",
+            "mae_norm"
+        ],
+        "tv_ratio": 0.8,
+        "train_ratio_in_tv": {
+            "ETTh1.csv": 0.75,
+            "ETTh2.csv": 0.75,
+            "ETTm1.csv": 0.75,
+            "ETTm2.csv": 0.75,
+            "PEMS08.csv": 0.875,
+            "__default__": 0.875
+        },
+        "stride": 1,
+        "num_rollings": 48000,
+        "seeds": [
+            2021,
+            2022,
+            2023,
+            2024
+        ],
+        "deterministic": "efficient",
+        "save_true_pred": false,
+        "target_channel": null
+    },
+    "report": {
+        "aggregate_type": "mean",
+        "report_metrics": [
+            "mse_norm",
+            "mae_norm"
+        ],
+        "fill_type": "mean_value",
+        "null_value_threshold": 0.3
+    },
+    "datasets": {
+        "ETTh1": {
+            "file": "ETTh1.csv",
+            "horizons": [
+                96,
+                192,
+                336,
+                720
+            ],
+            "model_hyper_params": {
+                "bias": 1,
+                "cias": 1,
+                "use_gnn": true,
+                "top_k_lags": 6,
+                "norm": true,
+                "batch_size": 16,
+                "d_model": 24,
+                "lr": 0.01,
+                "seq_len": 96,
+                "patience": 10,
+                "periodic": 24,
+                "num_groups_list": [
+                    4
+                ],
+                "gnn_num_layers": 2,
+                "head": 4,
+                "bias_init_scale": 0.1,
+                "gnn_use_prenorm": true,
+                "gnn_variant": "group",
+                "phase_mode": "calendar",
+                "phase_tokenization": "calendar",
+                "loss_type": "fft",
+                "fft_aux_mode": "spectral"
+            },
+            "model_hyper_params_by_horizon": {
+                "96": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.0045,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 4,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "group",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "ffn_dropout": 0.1,
+                    "fft_aux_mode": "spectral"
+                },
+                "192": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.0045,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 4,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "group",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "ffn_dropout": 0.1,
+                    "linear_residual": true,
+                    "linear_blend": true,
+                    "linear_kernel": 13,
+                    "fft_aux_mode": "spectral"
+                },
+                "336": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.0045,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 4,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "group",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "ffn_dropout": 0.0,
+                    "fft_aux_mode": "spectral"
+                },
+                "720": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.0065,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 4,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "legacy",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "legacy",
+                    "loss_type": "fft",
+                    "ffn_dropout": 0.1,
+                    "gnn_residual_init": 0.06,
+                    "fft_aux_mode": "spectral"
+                }
+            }
+        },
+        "ETTh2": {
+            "file": "ETTh2.csv",
+            "horizons": [
+                96,
+                192,
+                336,
+                720
+            ],
+            "model_hyper_params": {
+                "bias": 1,
+                "cias": 1,
+                "use_gnn": true,
+                "top_k_lags": 3,
+                "norm": true,
+                "batch_size": 16,
+                "d_model": 24,
+                "lr": 0.01,
+                "seq_len": 96,
+                "patience": 10,
+                "periodic": 24,
+                "num_groups_list": [
+                    2
+                ],
+                "gnn_num_layers": 2,
+                "head": 4,
+                "phase_mode": "calendar",
+                "phase_tokenization": "calendar",
+                "loss_type": "fft",
+                "fft_aux_mode": "spectral"
+            },
+            "model_hyper_params_by_horizon": {
+                "96": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 48,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        2
+                    ],
+                    "gnn_num_layers": 1,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "gnn_use_prenorm": false,
+                    "ffn_dropout": 0.1,
+                    "fft_aux_mode": "spectral"
+                },
+                "192": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        2
+                    ],
+                    "gnn_num_layers": 1,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "gnn_use_prenorm": false,
+                    "ffn_dropout": 0.1,
+                    "fft_aux_mode": "spectral"
+                },
+                "336": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.01,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        2
+                    ],
+                    "gnn_num_layers": 1,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "gnn_use_prenorm": true,
+                    "ffn_dropout": 0.1,
+                    "fft_aux_mode": "spectral"
+                },
+                "720": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.0022,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        2
+                    ],
+                    "gnn_num_layers": 1,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "gnn_use_prenorm": false,
+                    "ffn_dropout": 0.1,
+                    "fft_aux_mode": "spectral"
+                }
+            }
+        },
+        "ETTm1": {
+            "file": "ETTm1.csv",
+            "horizons": [
+                96,
+                192,
+                336,
+                720
+            ],
+            "model_hyper_params": {
+                "bias": 1,
+                "cias": 1,
+                "use_gnn": true,
+                "top_k_lags": 6,
+                "norm": true,
+                "batch_size": 16,
+                "d_model": 24,
+                "lr": 0.01,
+                "seq_len": 96,
+                "patience": 10,
+                "periodic": 96,
+                "num_groups_list": [
+                    4
+                ],
+                "gnn_num_layers": 2,
+                "head": 4,
+                "bias_init_scale": 0.1,
+                "gnn_use_prenorm": true,
+                "gnn_variant": "group",
+                "phase_mode": "calendar",
+                "phase_tokenization": "calendar",
+                "loss_type": "fft",
+                "fft_aux_mode": "spectral"
+            },
+            "model_hyper_params_by_horizon": {
+                "96": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 12,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.01,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        8
+                    ],
+                    "gnn_num_layers": 3,
+                    "head": 4,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "group",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "ffn_dropout": 0.0,
+                    "fft_aux_mode": "spectral"
+                },
+                "192": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.01,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 4,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "group",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "fft_aux_mode": "spectral"
+                },
+                "336": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.01,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 4,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "group",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "fft_aux_mode": "spectral"
+                },
+                "720": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 12,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.01,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 24,
+                    "num_groups_list": [
+                        8
+                    ],
+                    "gnn_num_layers": 3,
+                    "head": 4,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "group",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "ffn_dropout": 0.0,
+                    "fft_aux_mode": "spectral"
+                }
+            }
+        },
+        "ETTm2": {
+            "file": "ETTm2.csv",
+            "horizons": [
+                96,
+                192,
+                336,
+                720
+            ],
+            "model_hyper_params": {
+                "bias": 1,
+                "cias": 1,
+                "use_gnn": true,
+                "top_k_lags": 3,
+                "norm": true,
+                "batch_size": 16,
+                "d_model": 48,
+                "lr": 0.01,
+                "seq_len": 96,
+                "patience": 10,
+                "periodic": 96,
+                "num_groups_list": [
+                    4
+                ],
+                "gnn_num_layers": 2,
+                "head": 4,
+                "phase_mode": "calendar",
+                "phase_tokenization": "calendar",
+                "loss_type": "fft",
+                "fft_aux_mode": "spectral"
+            },
+            "model_hyper_params_by_horizon": {
+                "96": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 96,
+                    "num_groups_list": [
+                        8
+                    ],
+                    "gnn_num_layers": 3,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "gnn_use_prenorm": true,
+                    "ffn_dropout": 0.1,
+                    "fft_aux_mode": "spectral"
+                },
+                "192": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 48,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 96,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "legacy",
+                    "loss_type": "fft",
+                    "gnn_variant": "legacy",
+                    "ffn_dropout": 0.1,
+                    "gnn_use_prenorm": true,
+                    "fft_aux_mode": "spectral"
+                },
+                "336": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 48,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 96,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "legacy",
+                    "loss_type": "fft",
+                    "gnn_variant": "legacy",
+                    "ffn_dropout": 0.1,
+                    "gnn_use_prenorm": true,
+                    "fft_aux_mode": "spectral"
+                },
+                "720": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 48,
+                    "lr": 0.01,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 48,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "gnn_use_prenorm": true,
+                    "fft_aux_mode": "spectral"
+                }
+            }
+        },
+        "Electricity": {
+            "file": "Electricity.csv",
+            "horizons": [
+                96,
+                192,
+                336,
+                720
+            ],
+            "model_hyper_params": {
+                "bias": 1,
+                "cias": 1,
+                "use_gnn": true,
+                "top_k_lags": 3,
+                "norm": true,
+                "batch_size": 2,
+                "d_model": 192,
+                "lr": 0.005,
+                "seq_len": 96,
+                "patience": 10,
+                "periodic": 24,
+                "num_groups_list": [
+                    8
+                ],
+                "gnn_num_layers": 1,
+                "head": 4
+            }
+        },
+        "Exchange": {
+            "file": "Exchange.csv",
+            "horizons": [
+                96,
+                192,
+                336,
+                720
+            ],
+            "model_hyper_params": {
+                "bias": 1,
+                "cias": 1,
+                "use_gnn": true,
+                "top_k_lags": 6,
+                "norm": true,
+                "batch_size": 4,
+                "d_model": 96,
+                "lr": 0.005,
+                "seq_len": 96,
+                "patience": 10,
+                "periodic": 7,
+                "num_groups_list": [
+                    4
+                ],
+                "gnn_num_layers": 2,
+                "head": 8,
+                "bias_init_scale": 0.1,
+                "gnn_use_prenorm": true,
+                "gnn_variant": "group",
+                "phase_mode": "calendar",
+                "phase_tokenization": "calendar",
+                "loss_type": "fft",
+                "fft_aux_mode": "spectral"
+            },
+            "model_hyper_params_by_horizon": {
+                "96": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 4,
+                    "d_model": 96,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 7,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 8,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "group",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "ffn_dropout": 0.1,
+                    "use_revin": false,
+                    "last_value_base": true,
+                    "fft_aux_mode": "spectral"
+                },
+                "192": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 4,
+                    "d_model": 96,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 7,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 8,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "group",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "ffn_dropout": 0.1,
+                    "use_revin": false,
+                    "last_value_base": true,
+                    "fft_aux_mode": "spectral"
+                },
+                "336": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 4,
+                    "d_model": 96,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 7,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 8,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "group",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "ffn_dropout": 0.1,
+                    "use_revin": false,
+                    "last_value_base": true,
+                    "fft_aux_mode": "spectral"
+                },
+                "720": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 4,
+                    "d_model": 96,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 7,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "head": 8,
+                    "bias_init_scale": 0.1,
+                    "gnn_use_prenorm": true,
+                    "gnn_variant": "group",
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "lradj": "type1",
+                    "use_revin": false,
+                    "fft_aux_mode": "spectral"
+                }
+            }
+        },
+        "ILI": {
+            "file": "ILI.csv",
+            "horizons": [
+                24,
+                36,
+                48,
+                60
+            ],
+            "model_hyper_params": {
+                "bias": 1,
+                "cias": 1,
+                "use_gnn": true,
+                "top_k_lags": 3,
+                "norm": true,
+                "batch_size": 16,
+                "d_model": 24,
+                "lr": 0.01,
+                "seq_len": 96,
+                "patience": 10,
+                "periodic": 52,
+                "num_groups_list": [
+                    2
+                ],
+                "gnn_num_layers": 1,
+                "head": 4,
+                "phase_mode": "calendar",
+                "phase_tokenization": "calendar",
+                "loss_type": "fft",
+                "fft_aux_mode": "spectral"
+            },
+            "model_hyper_params_by_horizon": {
+                "24": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.01,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 52,
+                    "num_groups_list": [
+                        2
+                    ],
+                    "gnn_num_layers": 1,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "fft_aux_mode": "spectral"
+                },
+                "36": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.01,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 52,
+                    "num_groups_list": [
+                        2
+                    ],
+                    "gnn_num_layers": 1,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "mse_fft",
+                    "fft_aux_mode": "spectral",
+                    "fft_weight": 1.0,
+                    "mse_weight": 0.01,
+                    "gnn_use_prenorm": true
+                },
+                "48": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.0105,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 52,
+                    "num_groups_list": [
+                        2
+                    ],
+                    "gnn_num_layers": 1,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "gnn_use_prenorm": true,
+                    "ffn_dropout": 0.1,
+                    "fft_aux_mode": "spectral"
+                },
+                "60": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 3,
+                    "norm": true,
+                    "batch_size": 16,
+                    "d_model": 24,
+                    "lr": 0.01,
+                    "seq_len": 96,
+                    "patience": 10,
+                    "periodic": 52,
+                    "num_groups_list": [
+                        2
+                    ],
+                    "gnn_num_layers": 1,
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "fft_aux_mode": "spectral"
+                }
+            }
+        },
+        "NASDAQ": {
+            "file": "NASDAQ.csv",
+            "horizons": [
+                24,
+                36,
+                48,
+                60
+            ],
+            "model_hyper_params": {
+                "bias": 1,
+                "cias": 1,
+                "use_gnn": true,
+                "top_k_lags": 6,
+                "norm": true,
+                "batch_size": 8,
+                "d_model": 96,
+                "lr": 0.005,
+                "seq_len": 96,
+                "patience": 15,
+                "periodic": 7,
+                "num_groups_list": [
+                    4
+                ],
+                "gnn_num_layers": 2,
+                "lradj": "type1",
+                "head": 8,
+                "phase_mode": "calendar",
+                "phase_tokenization": "calendar",
+                "loss_type": "fft",
+                "fft_aux_mode": "spectral"
+            },
+            "model_hyper_params_by_horizon": {
+                "24": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 8,
+                    "d_model": 24,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 25,
+                    "periodic": 7,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "lradj": "constant",
+                    "head": 4,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "mse_fft",
+                    "gnn_use_prenorm": true,
+                    "ffn_dropout": 0.1,
+                    "fft_aux_mode": "spectral",
+                    "fft_weight": 1.0,
+                    "mse_weight": 0.01,
+                    "num_epochs": 150,
+                    "linear_residual": true,
+                    "linear_blend": true,
+                    "linear_kernel": 25
+                },
+                "36": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 8,
+                    "d_model": 24,
+                    "lr": 0.003,
+                    "seq_len": 96,
+                    "patience": 25,
+                    "periodic": 7,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "lradj": "type1",
+                    "head": 8,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "mse_fft",
+                    "gnn_use_prenorm": true,
+                    "ffn_dropout": 0.1,
+                    "fft_aux_mode": "spectral",
+                    "fft_weight": 1.0,
+                    "mse_weight": 0.01,
+                    "num_epochs": 150
+                },
+                "48": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 8,
+                    "d_model": 96,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 25,
+                    "periodic": 7,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "lradj": "constant",
+                    "head": 8,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "mse_fft",
+                    "gnn_use_prenorm": false,
+                    "ffn_dropout": 0.1,
+                    "fft_aux_mode": "spectral",
+                    "fft_weight": 1.0,
+                    "mse_weight": 0.01,
+                    "num_epochs": 150,
+                    "output_mlp": true,
+                    "output_hidden": 256,
+                    "output_dropout": 0.1
+                },
+                "60": {
+                    "bias": 1,
+                    "cias": 1,
+                    "use_gnn": true,
+                    "top_k_lags": 6,
+                    "norm": true,
+                    "batch_size": 8,
+                    "d_model": 96,
+                    "lr": 0.005,
+                    "seq_len": 96,
+                    "patience": 25,
+                    "periodic": 7,
+                    "num_groups_list": [
+                        4
+                    ],
+                    "gnn_num_layers": 2,
+                    "lradj": "constant",
+                    "head": 8,
+                    "phase_mode": "calendar",
+                    "phase_tokenization": "calendar",
+                    "loss_type": "fft",
+                    "gnn_use_prenorm": false,
+                    "ffn_dropout": 0.1,
+                    "fft_aux_mode": "spectral",
+                    "fft_weight": 1.0,
+                    "mse_weight": 0.01,
+                    "num_epochs": 150,
+                    "output_mlp": true,
+                    "output_hidden": 256,
+                    "output_dropout": 0.1
+                }
+            }
+        },
+        "PEMS08": {
+            "file": "PEMS08.csv",
+            "horizons": [
+                12,
+                24,
+                48,
+                96
+            ],
+            "model_hyper_params": {
+                "bias": 1,
+                "cias": 1,
+                "use_gnn": true,
+                "top_k_lags": 8,
+                "norm": true,
+                "batch_size": 2,
+                "d_model": 80,
+                "lr": 0.005,
+                "seq_len": 96,
+                "patience": 15,
+                "periodic": 12,
+                "num_groups_list": [
+                    8
+                ],
+                "gnn_num_layers": 2,
+                "head": 8
+            }
+        },
+        "Weather": {
+            "file": "Weather.csv",
+            "horizons": [
+                96,
+                192,
+                336,
+                720
+            ],
+            "model_hyper_params": {
+                "bias": 1,
+                "cias": 1,
+                "use_gnn": true,
+                "top_k_lags": 3,
+                "norm": true,
+                "batch_size": 8,
+                "d_model": 48,
+                "lr": 0.01,
+                "seq_len": 96,
+                "patience": 10,
+                "periodic": 144,
+                "num_groups_list": [
+                    4
+                ],
+                "gnn_num_layers": 2,
+                "head": 4
+            }
+        }
+    }
+}

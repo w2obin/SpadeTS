@@ -1,24 +1,22 @@
-# -*- coding: utf-8 -*-
-
 import numpy as np
 
 __all__ = [
     "mae",
-    "mse",
-    "rmse",
-    "mape",
-    "smape",
-    "mase",
-    "wape",
-    "msmape",
     "mae_norm",
-    "mse_norm",
-    "rmse_norm",
+    "mape",
     "mape_norm",
-    "smape_norm",
+    "mase",
     "mase_norm",
-    "wape_norm",
+    "mse",
+    "mse_norm",
+    "msmape",
     "msmape_norm",
+    "rmse",
+    "rmse_norm",
+    "smape",
+    "smape_norm",
+    "wape",
+    "wape_norm",
 ]
 
 
@@ -49,11 +47,7 @@ def mae(actual: np.ndarray, predicted: np.ndarray, **kwargs):
 
 
 def mase(
-    actual: np.ndarray,
-    predicted: np.ndarray,
-    hist_data: np.ndarray,
-    seasonality: int = 2,
-    **kwargs
+    actual: np.ndarray, predicted: np.ndarray, hist_data: np.ndarray, seasonality: int = 2, **kwargs
 ):
     """
     Mean Absolute Scaled Error
@@ -88,12 +82,7 @@ def smape(actual: np.ndarray, predicted: np.ndarray, **kwargs):
     """
     Symmetric Mean Absolute Percentage Error
     """
-    return (
-        np.mean(
-            2.0 * np.abs(actual - predicted) / ((np.abs(actual) + np.abs(predicted)))
-        )
-        * 100
-    )
+    return np.mean(2.0 * np.abs(actual - predicted) / (np.abs(actual) + np.abs(predicted))) * 100
 
 
 def wape(actual: np.ndarray, predicted: np.ndarray, **kwargs):
@@ -130,13 +119,9 @@ def _error_norm(actual: np.ndarray, predicted: np.ndarray, scaler: object, **kwa
     return scaler.transform(actual) - scaler.transform(predicted)
 
 
-def _percentage_error_norm(
-    actual: np.ndarray, predicted: np.ndarray, scaler: object, **kwargs
-):
+def _percentage_error_norm(actual: np.ndarray, predicted: np.ndarray, scaler: object, **kwargs):
     """Percentage error"""
-    return (scaler.transform(actual) - scaler.transform(predicted)) / scaler.transform(
-        actual
-    )
+    return (scaler.transform(actual) - scaler.transform(predicted)) / scaler.transform(actual)
 
 
 def mse_norm(actual: np.ndarray, predicted: np.ndarray, scaler: object, **kwargs):
@@ -161,7 +146,7 @@ def mase_norm(
     scaler: object,
     hist_data: np.ndarray,
     seasonality: int = 2,
-    **kwargs
+    **kwargs,
 ):
     """
     Mean Absolute Scaled Error
@@ -201,12 +186,7 @@ def smape_norm(actual: np.ndarray, predicted: np.ndarray, scaler: object, **kwar
     """
     actual = scaler.transform(actual)
     predicted = scaler.transform(predicted)
-    return (
-        np.mean(
-            2.0 * np.abs(actual - predicted) / ((np.abs(actual) + np.abs(predicted)))
-        )
-        * 100
-    )
+    return np.mean(2.0 * np.abs(actual - predicted) / (np.abs(actual) + np.abs(predicted))) * 100
 
 
 def wape_norm(actual: np.ndarray, predicted: np.ndarray, scaler: object, **kwargs):
@@ -225,11 +205,7 @@ def wape_norm(actual: np.ndarray, predicted: np.ndarray, scaler: object, **kwarg
 
 
 def msmape_norm(
-    actual: np.ndarray,
-    predicted: np.ndarray,
-    scaler: object,
-    epsilon: float = 0.1,
-    **kwargs
+    actual: np.ndarray, predicted: np.ndarray, scaler: object, epsilon: float = 0.1, **kwargs
 ):
     """
     Function to calculate series wise smape values

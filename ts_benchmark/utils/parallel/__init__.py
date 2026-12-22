@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
-from typing import Callable, List, NoReturn, Optional, Tuple
+from collections.abc import Callable
+from typing import NoReturn
 
 from ts_benchmark.utils.design_pattern import Singleton
 from ts_benchmark.utils.parallel.base import SharedStorage, TaskResult
@@ -17,7 +17,7 @@ class ParallelBackend(metaclass=Singleton):
 
     def init(
         self,
-        gpu_devices: Optional[List[int]] = None,
+        gpu_devices: list[int] | None = None,
         default_timeout: float = -1,
     ):
         if self.backend is not None:
@@ -26,9 +26,7 @@ class ParallelBackend(metaclass=Singleton):
         self.backend.init()
         self.default_timeout = default_timeout
 
-    def schedule(
-        self, fn: Callable, args: Tuple, timeout: Optional[float] = None
-    ) -> TaskResult:
+    def schedule(self, fn: Callable, args: tuple, timeout: float | None = None) -> TaskResult:
         if self.backend is None:
             raise RuntimeError("Please initialize the backend before calling schedule")
         if timeout is None:

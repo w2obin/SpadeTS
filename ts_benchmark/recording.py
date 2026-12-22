@@ -1,167 +1,114 @@
-# -*- coding: utf-8 -*-
+"""Read and write benchmark result records."""
 
-from __future__ import absolute_import
+from __future__ import annotations
 
-import io
 import itertools
 import logging
-import os
-import os.path
+from collections.abc import Iterable
 from io import StringIO
-from typing import List, Optional
+from pathlib import Path
 
 import pandas as pd
 from pandas.errors import ParserError
 
-from ts_benchmark.common.constant import ROOT_PATH
+from ts_benchmark.common.constant import RESULT_PATH
 from ts_benchmark.utils.compress import (
-    get_compress_method_from_ext,
-    decompress,
     compress,
+    decompress,
     get_compress_file_ext,
+    get_compress_method_from_ext,
 )
 from ts_benchmark.utils.get_file_name import get_unique_file_suffix
 
 logger = logging.getLogger(__name__)
 
 
-def read_record_file(fn: str) -> pd.DataFrame:
-    """
-    Reads a single record file.
-
-    The format of the file is currently determined by the extension name.
-
-    :param fn: Path to the record file.
-    :return: Benchmarking records in DataFrame format.
-    """
-    ext = os.path.splitext(fn)[1]
-    compress_method = get_compress_method_from_ext(ext)
+def read_record_file(path: str | Path) -> pd.DataFrame:
+    """Read one CSV record file, optionally stored inside a ``tar.gz`` archive."""
+    path = Path(path)
+    compress_method = get_compress_method_from_ext(path.suffix)
     if compress_method is None:
-        return pd.read_csv(fn)
-    else:
-        with open(fn, "rb") as fh:
-            data = fh.read()
-        data = decompress(data, method=compress_method)
-        ret = []
-        for k, v in data.items():
-            ret.append(pd.read_csv(StringIO(v.decode("utf8"))))
-        return pd.concat(ret, axis=0)
+        return pd.read_csv(path)
+
+    with path.open("rb") as file:
+        data = decompress(file.read(), method=compress_method)
+    frames = [pd.read_csv(StringIO(content)) for content in data.values()]
+    if not frames:
+        raise ParserError(f"No CSV records found in {path}")
+    return pd.concat(frames, axis=0)
 
 
 def write_record_file(
     result_df: pd.DataFrame,
-    file_path: str,
-    compress_method: Optional[str] = None,
+    file_path: str | Path,
+    compress_method: str | None = None,
 ) -> str:
-    """
-    Write to a single record file.
+    """Write one result file and return the path that was created."""
+    path = Path(file_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
 
-    :param result_df: Benchmarking records in DataFrame format.
-    :param file_path: Path to the record file to save.
-    :param compress_method: The format used to compress the record file, if None is given,
-        no compression is applied.
-    :return: Path to the record file written.
-    """
-    if compress_method is not None:
-        buf = io.StringIO()
-        result_df.to_csv(buf, index=False)
-        write_data = compress(
-            {os.path.basename(file_path): buf.getvalue()}, method=compress_method
-        )
-        file_path = f"{file_path}.{get_compress_file_ext(compress_method)}"
+    if compress_method is None:
+        result_df.to_csv(path, index=False)
+        return str(path)
 
-        with open(file_path, "wb") as fh:
-            fh.write(write_data)
-    else:
-        result_df.to_csv(file_path, index=False)
-
-    return file_path
+    buffer = StringIO()
+    result_df.to_csv(buffer, index=False)
+    payload = compress({path.name: buffer.getvalue()}, method=compress_method)
+    archive_path = path.with_suffix(path.suffix + f".{get_compress_file_ext(compress_method)}")
+    with archive_path.open("wb") as file:
+        file.write(payload)
+    return str(archive_path)
 
 
 def load_record_data(
-    record_files: List[str], drop_columns: Optional[List[str]] = None
+    record_files: Iterable[str | Path], drop_columns: list[str] | None = None
 ) -> pd.DataFrame:
-    """
-    Loads benchmarking records from multiple record files.
+    """Load all CSV records from files and directories."""
+    paths: list[Path] = []
+    for value in record_files:
+        path = Path(value)
+        paths.extend(sorted(path.rglob("*.csv")) if path.is_dir() else [path])
+        paths.extend(sorted(path.rglob("*.tar.gz")) if path.is_dir() else [])
 
-    :param record_files: The list of paths to the record files. Each item in the list can either
-        be the path to a directory or a file. If it is a path to a directory, then all record files
-        in the directory are loaded; Otherwise, the file specified by the path is loaded.
-    :param drop_columns: The columns to drop during loading.
-        This parameter is mainly used to save memory.
-    :return: The loaded benchmarking records in DataFrame format.
-    """
-    record_files = itertools.chain.from_iterable(
-        [
-            [fn] if not os.path.isdir(fn) else find_record_files(fn)
-            for fn in record_files
-        ]
-    )
-
-    ret = []
-    for fn in record_files:
-        logger.info("loading log file %s", fn)
+    frames = []
+    for path in dict.fromkeys(paths):
         try:
-            cur_record = read_record_file(fn)
-            if drop_columns:
-                cur_record = cur_record.drop(columns=drop_columns)
-            ret.append(cur_record)
+            frame = read_record_file(path)
         except (FileNotFoundError, PermissionError, KeyError, ParserError):
-            # TODO: it is ugly to identify log files by artifact columns...
-            logger.info("unrecognized log file format, skipping %s...", fn)
-    return pd.concat(ret, axis=0)
+            logger.info("Skipping unrecognized record file: %s", path)
+            continue
+        if drop_columns:
+            frame = frame.drop(columns=[c for c in drop_columns if c in frame.columns])
+        frames.append(frame)
+
+    if not frames:
+        raise ValueError("No readable benchmark record files were found.")
+    return pd.concat(frames, axis=0, ignore_index=True)
 
 
-def find_record_files(directory: str) -> List[str]:
-    """
-    Finds records files in a directory.
-
-    :param directory: The path to the directory.
-    :return: The list of file paths to the record files that are found in the give directory.
-    """
-    record_files = []
-    for root, dirs, files in os.walk(directory):
-        for file in files:
-            # TODO: this is a temporary solution, any good methods to identify a log file?
-            if file.endswith(".csv") or file.endswith(".tar.gz"):
-                record_files.append(os.path.join(root, file))
-    return record_files
+def find_record_files(directory: str | Path) -> list[str]:
+    """Return CSV and tar.gz record files under a directory."""
+    root = Path(directory)
+    files = sorted(
+        [*root.rglob("*.csv"), *root.rglob("*.tar.gz")],
+        key=lambda path: str(path),
+    )
+    return [str(path) for path in files]
 
 
 def save_log(
-    result_df: pd.DataFrame, save_path, file_prefix: str, compress_method: str = "gz"
+    result_df: pd.DataFrame,
+    save_path: str | Path | None,
+    file_prefix: str,
+    compress_method: str = "gz",
 ) -> str:
-    """
-    Save log data.
-
-    Save the evaluation results, model hyperparameters, model evaluation configuration, and model name to a log file.
-
-    :param result_df: Benchmarking records in DataFrame format.
-    :param save_path: Path to the directory where the records are saved.
-    :param file_prefix: Prefix of the file name to save the records.
-    :param compress_method: The compression method for the output file.
-    :return: The path to the output file.
-    """
-    if result_df["log_info"].any():
-        error_itr = filter(None, result_df["log_info"])
-        for error in itertools.islice(error_itr, 3):
+    """Persist one result frame under ``RESULT_PATH``."""
+    if "log_info" in result_df and result_df["log_info"].any():
+        errors = filter(None, result_df["log_info"])
+        for error in itertools.islice(errors, 3):
             logger.info(error)
-        if any(error_itr):
-            logger.info(
-                "-------------More error messages can be found in the record files!-------------"
-            )
 
-    if save_path is not None:
-        result_path = (
-            os.path.join(ROOT_PATH, "result", save_path)
-            if not os.path.isabs(save_path)
-            else save_path
-        )
-    else:
-        result_path = os.path.join(ROOT_PATH, "result")
-    os.makedirs(result_path, exist_ok=True)
-
-    record_filename = file_prefix + get_unique_file_suffix()
-    file_path = os.path.join(result_path, record_filename)
-
+    result_path = RESULT_PATH / save_path if save_path is not None else RESULT_PATH
+    result_path.mkdir(parents=True, exist_ok=True)
+    file_path = result_path / f"{file_prefix}{get_unique_file_suffix()}"
     return write_record_file(result_df, file_path, compress_method)

@@ -1,6 +1,4 @@
-# -*- coding: utf-8 -*-
 import abc
-from typing import Optional
 
 import pandas as pd
 
@@ -14,7 +12,7 @@ class DataPoolImpl(metaclass=abc.ABCMeta):
     """
 
     @abc.abstractmethod
-    def get_series(self, name: str) -> Optional[pd.DataFrame]:
+    def get_series(self, name: str) -> pd.DataFrame | None:
         """
         Gets time series data by name
 
@@ -26,7 +24,7 @@ class DataPoolImpl(metaclass=abc.ABCMeta):
         """
 
     @abc.abstractmethod
-    def get_series_meta_info(self, name: str) -> Optional[pd.Series]:
+    def get_series_meta_info(self, name: str) -> pd.Series | None:
         """
         Gets the meta information of time series by name
 

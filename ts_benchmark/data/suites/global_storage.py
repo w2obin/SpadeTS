@@ -1,16 +1,14 @@
-# -*- coding: utf-8 -*-
 import importlib
 import logging
-from typing import NoReturn, Optional, Dict
+from typing import NoReturn
 
 import pandas as pd
 
-from ts_benchmark.data.data_server_base import DataServer
-from ts_benchmark.data.data_pool_impl_base import DataPoolImpl
 from ts_benchmark.data.data_pool import DataPool
+from ts_benchmark.data.data_pool_impl_base import DataPoolImpl
+from ts_benchmark.data.data_server_base import DataServer
 from ts_benchmark.data.data_source import DataSource
 from ts_benchmark.utils.parallel import ParallelBackend, SharedStorage
-
 
 logger = logging.getLogger(__name__)
 
@@ -63,7 +61,7 @@ class GlobalStorageDataPool(DataPoolImpl):
         self.storage = storage
         self._global_dataset = None
 
-    def get_series(self, name: str) -> Optional[pd.DataFrame]:
+    def get_series(self, name: str) -> pd.DataFrame | None:
         """
         Gets the time series from the global storage
 
@@ -77,7 +75,7 @@ class GlobalStorageDataPool(DataPoolImpl):
             raise ValueError("Data is not ready.")
         return self._global_dataset.get_series(name)
 
-    def get_series_meta_info(self, name: str) -> Optional[pd.Series]:
+    def get_series_meta_info(self, name: str) -> pd.Series | None:
         """
         Gets the time series meta-info from the global storage
 
@@ -105,15 +103,13 @@ class GlobalStorageDataPool(DataPoolImpl):
         """
         dataset_class_module = self.storage.get("dataset_class_module")
         dataset_class_name = self.storage.get("dataset_class_name")
-        dataset_class = getattr(
-            importlib.import_module(dataset_class_module), dataset_class_name
-        )
+        dataset_class = getattr(importlib.import_module(dataset_class_module), dataset_class_name)
         dataset = dataset_class()
         dataset.set_state(self.storage.get("dataset_state"))
         return dataset
 
 
-def sync_data(env: Dict) -> NoReturn:
+def sync_data(env: dict) -> NoReturn:
     """
     Sets the global data pool for the worker and synchronizes data from the global storage
 

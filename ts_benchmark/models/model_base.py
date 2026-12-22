@@ -1,9 +1,7 @@
-# -*- coding: utf-8 -*-
 import abc
 
 import numpy as np
 import pandas as pd
-from typing import Optional
 
 
 def annotate(**kwargs):
@@ -50,7 +48,7 @@ class ModelBase(metaclass=abc.ABCMeta):
         self,
         train_valid_data: pd.DataFrame,
         *,
-        covariates: Optional[dict] = None,
+        covariates: dict | None = None,
         train_ratio_in_tv: float = 1.0,
         **kwargs,
     ) -> "ModelBase":
@@ -71,7 +69,7 @@ class ModelBase(metaclass=abc.ABCMeta):
         horizon: int,
         series: pd.DataFrame,
         *,
-        covariates: Optional[dict] = None,
+        covariates: dict | None = None,
     ) -> np.ndarray:
         """
         Forecasting with the model
@@ -86,9 +84,7 @@ class ModelBase(metaclass=abc.ABCMeta):
         """
 
     @annotate(not_implemented_batch=True)
-    def batch_forecast(
-        self, horizon: int, batch_maker: BatchMaker, **kwargs
-    ) -> np.ndarray:
+    def batch_forecast(self, horizon: int, batch_maker: BatchMaker, **kwargs) -> np.ndarray:
         """
         Perform batch forecasting with the model.
 

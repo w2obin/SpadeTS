@@ -1,16 +1,12 @@
-# -*- coding: utf-8 -*-
-
-from __future__ import absolute_import
-
 import os
 import warnings
-from typing import Tuple, Any, NoReturn, Callable, Optional, List, Dict
+from collections.abc import Callable
+from typing import Any, NoReturn
 
-from ts_benchmark.utils.parallel.base import TaskResult, SharedStorage
+from ts_benchmark.utils.parallel.base import SharedStorage, TaskResult
 
 
 class SequentialResult(TaskResult):
-
     def __init__(self):
         self._result = None
 
@@ -22,7 +18,6 @@ class SequentialResult(TaskResult):
 
 
 class SequentialSharedStorage(SharedStorage):
-
     def __init__(self):
         self.storage = {}
 
@@ -34,8 +29,7 @@ class SequentialSharedStorage(SharedStorage):
 
 
 class SequentialBackend:
-
-    def __init__(self, gpu_devices: Optional[List[int]] = None, **kwargs):
+    def __init__(self, gpu_devices: list[int] | None = None, **kwargs):
         super().__init__()
         self.gpu_devices = gpu_devices if gpu_devices is not None else []
         self.storage = None
@@ -43,15 +37,11 @@ class SequentialBackend:
     def init(self) -> NoReturn:
         self.storage = SequentialSharedStorage()
         if self.gpu_devices:
-            os.environ["CUDA_VISIBLE_DEVICES"] = ",".join(
-                map(str, self.gpu_devices)
-            )
+            os.environ["CUDA_VISIBLE_DEVICES"] = ",".join(map(str, self.gpu_devices))
 
-    def schedule(
-        self, fn: Callable, args: Tuple, timeout: float = -1
-    ) -> SequentialResult:
+    def schedule(self, fn: Callable, args: tuple, timeout: float = -1) -> SequentialResult:
         if timeout != -1:
-            warnings.warn("timeout is not supported by SequentialBackend, ignoring")
+            warnings.warn("timeout is not supported by SequentialBackend, ignoring", stacklevel=2)
         res = SequentialResult()
         res.put(fn(*args))
         return res
@@ -64,7 +54,7 @@ class SequentialBackend:
         return self.storage
 
     @property
-    def env(self) -> Dict:
+    def env(self) -> dict:
         return {
             "storage": self.shared_storage,
         }
