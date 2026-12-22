@@ -109,10 +109,14 @@ scripts/run_spadets.py   # command-line wrapper
 ## Citation
 
 ```bibtex
-@inproceedings{spadets2027,
-  title={SpadeTS: Stable Pattern-Guided Delay Estimation for Multivariate Time Series Forecasting},
-  author={Wu, Binqing and Qiu, Wanghui and Fu, Xinyi and Cheng, Yu and Qiu, Xiangfei},
-  year={2027}
+@misc{wu2026spadetsstablepatternguideddelay,
+      title={SpadeTS: Stable Pattern-Guided Delay Estimation for Multivariate Time Series Forecasting}, 
+      author={Binqing Wu and Wanghui Qiu and Xinyi Fu and Yu Cheng and Xiangfei Qiu},
+      year={2026},
+      eprint={2612.29960},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2612.29960}, 
 }
 ```
 
